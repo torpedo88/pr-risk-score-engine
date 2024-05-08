@@ -1,0 +1,50 @@
+version: "1.0"
+
+rules:
+  - name: terraform-changes
+    patterns: ["*.tf", "*.tfvars", "terraform/**"]
+    weight: 9
+    category: infrastructure
+    description: "Terraform changes affect cloud infrastructure"
+
+  - name: helm-prod-values
+    patterns: ["helm/*/values-prod*.yaml", "helm/*/values.production.yaml"]
+    weight: 9
+    category: infrastructure
+    description: "Production Helm values affect live services"
+
+  - name: database-migrations
+    patterns: ["migrations/**", "*.sql", "db/**"]
+    weight: 8
+    category: data
+    description: "Database migrations are hard to reverse"
+
+  - name: ci-pipeline
+    patterns: [".github/**", "Jenkinsfile", ".gitlab-ci.yml"]
+    weight: 6
+    category: ci
+    description: "CI/CD changes affect all builds"
+
+  - name: app-code
+    patterns: ["src/**", "app/**", "pkg/**"]
+    weight: 4
+    category: application
+    description: "Application code changes"
+
+  - name: docs-only
+    patterns: ["docs/**", "*.md", "LICENSE"]
+    weight: 1
+    category: documentation
+    description: "Documentation changes are low risk"
+
+  - name: security-files
+    patterns: ["**/auth/**", "**/security/**", "*.pem", "*.key"]
+    weight: 10
+    category: security
+    description: "Security-related files need careful review"
+
+thresholds:
+  low: 0
+  medium: 20
+  high: 50
+  critical: 80
