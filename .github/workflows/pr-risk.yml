@@ -1,0 +1,43 @@
+name: PR Risk Score
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  risk-score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pr-risk-score-engine
+        run: pip install .
+
+      - name: Score PR risk
+        id: risk
+        run: |
+          pr-risk score \
+            --pr-url "${{ github.event.pull_request.html_url }}" \
+            --token "${{ secrets.GITHUB_TOKEN }}" \
+            --output-format summary
+        continue-on-error: true
+
+      - name: Post risk comment
+        run: |
+          pr-risk comment \
+            --pr-url "${{ github.event.pull_request.html_url }}" \
+            --token "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: Fail on critical risk
+        if: steps.risk.outcome == 'failure'
+        run: |
+          echo "::error::PR has high or critical risk score. Review required."
+          exit 1
